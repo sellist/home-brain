@@ -10,6 +10,11 @@ PID_FILE="${PID_FILE:-${APP_DIR}/.router.pid}"
 DEPLOY_COMMIT="${DEPLOY_COMMIT:-}"
 ROUTER_PORT="${ROUTER_PORT:-5643}"
 
+# When invoked from git hooks, these vars can point at the bare repo and break
+# git commands that should run against APP_DIR.
+unset GIT_DIR
+unset GIT_WORK_TREE
+
 info() {
   echo "info: deploy-tayne: $*"
 }

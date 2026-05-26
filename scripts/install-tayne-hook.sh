@@ -33,6 +33,10 @@ cat > "${HOOK_FILE}" <<'HOOK'
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Clear hook-specific git vars so deploy script operates on APP_DIR checkout.
+unset GIT_DIR
+unset GIT_WORK_TREE
+
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
 DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
