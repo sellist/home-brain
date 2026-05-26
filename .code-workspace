@@ -1,0 +1,54 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+  "settings": {
+    "editor.semanticHighlighting.enabled": true,
+    "gopls": {
+      "ui.semanticTokens": true
+    },
+    "editor.semanticTokenColorCustomizations": {
+      "enabled": true,
+      "rules": {
+        "function": "#FFC66D",
+        "method": "#FFC66D",
+        "keyword": "#CC7832",
+        "type": "#CC7832",
+        "struct": "#CC7832",
+        "class": "#CC7832",
+        "interface": "#CC7832",
+        "namespace": "#9876AA",
+        "property:go": "#C586C0",
+        "namespace:go": "#4EC9B0",
+        "parameter:go": "#9CDCFE",
+        "function:go": "#FFC66D",
+        "method:go": "#FFC66D"
+      }
+    },
+    "editor.tokenColorCustomizations": {
+      "textMateRules": [
+        {
+          "scope": [
+            "meta.struct-literal.go entity.name.tag",
+            "entity.name.tag.go"
+          ],
+          "settings": {
+            "foreground": "#C586C0"
+          }
+        },
+        {
+          "scope": [
+            "entity.name.package.go",
+            "entity.name.namespace.go",
+            "support.type.package.go"
+          ],
+          "settings": {
+            "foreground": "#4EC9B0"
+          }
+        }
+      ]
+    }
+  }
+}

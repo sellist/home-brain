@@ -1,0 +1,45 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Workspace: Update .code-workspace folders",
+      "type": "shell",
+      "command": "./scripts/update-workspace.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        {
+          "owner": "workspace-update",
+          "severity": "error",
+          "pattern": {
+            "regexp": "^error:\\s+(.*)$",
+            "message": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "Workspace: Watch and update .code-workspace",
+      "type": "shell",
+      "command": "./scripts/watch-workspace.sh",
+      "isBackground": true,
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [
+        {
+          "owner": "workspace-update",
+          "severity": "error",
+          "pattern": {
+            "regexp": "^error:\\s+(.*)$",
+            "message": 1
+          }
+        }
+      ],
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}
