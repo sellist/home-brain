@@ -5,6 +5,7 @@ set -euo pipefail
 BARE_REPO="${BARE_REPO:-/srv/git/home-network-brain.git}"
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
+DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
 
 info() {
   echo "info: install-tayne-hook: $*"
@@ -34,12 +35,22 @@ set -euo pipefail
 
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
+DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
 DEPLOY_SCRIPT="${APP_DIR}/scripts/deploy-tayne.sh"
+ZERO_SHA="0000000000000000000000000000000000000000"
 
 while read -r oldrev newrev refname; do
-  if [[ "${refname}" == "refs/heads/${BRANCH}" ]]; then
-    APP_DIR="${APP_DIR}" BRANCH="${BRANCH}" "${DEPLOY_SCRIPT}"
-  fi
+  for branch in ${DEPLOY_BRANCHES}; do
+    if [[ "${refname}" == "refs/heads/${branch}" ]]; then
+      # Ignore branch-delete events; deploy only on actual commit updates.
+      if [[ "${newrev}" == "${ZERO_SHA}" ]]; then
+        continue
+      fi
+
+      APP_DIR="${APP_DIR}" BRANCH="${branch}" DEPLOY_COMMIT="${newrev}" "${DEPLOY_SCRIPT}"
+      break
+    fi
+  done
 done
 HOOK
 

@@ -76,10 +76,15 @@ This repo includes server-side scripts for automated deployment on a local serve
 
 High-level flow:
 
-1. Push to local server bare repo (`main`).
+1. Push a commit to local server bare repo (`main` or `develop`).
 2. `post-receive` hook fires.
 3. Hook runs `scripts/deploy-tayne.sh` in local server app checkout.
-4. Router restarts with latest code.
+4. Router restarts with latest code for that branch.
+
+Commit behavior:
+
+- Every pushed commit update to tracked deploy branches (`main`, `develop`) triggers a router restart.
+- Branch deletion events are ignored and do not trigger deploy/restart.
 
 One-time setup on local server:
 

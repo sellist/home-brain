@@ -7,6 +7,7 @@ BRANCH="${BRANCH:-main}"
 REMOTE="${REMOTE:-origin}"
 LOG_DIR="${LOG_DIR:-${APP_DIR}/.logs}"
 PID_FILE="${PID_FILE:-${APP_DIR}/.router.pid}"
+DEPLOY_COMMIT="${DEPLOY_COMMIT:-}"
 
 info() {
   echo "info: deploy-tayne: $*"
@@ -32,6 +33,12 @@ info "fetching ${REMOTE}/${BRANCH}"
 git -C "${APP_DIR}" fetch --prune "${REMOTE}"
 git -C "${APP_DIR}" checkout "${BRANCH}"
 git -C "${APP_DIR}" reset --hard "${REMOTE}/${BRANCH}"
+
+deployed_rev="$(git -C "${APP_DIR}" rev-parse --short HEAD)"
+if [[ -n "${DEPLOY_COMMIT}" ]]; then
+  info "deploy triggered by commit ${DEPLOY_COMMIT}"
+fi
+info "deployed revision ${deployed_rev} on branch ${BRANCH}"
 
 chmod +x "${APP_DIR}/scripts"/*.sh || true
 chmod +x "${APP_DIR}/services/test-service/run.sh" || true
