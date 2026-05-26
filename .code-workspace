@@ -5,6 +5,7 @@
     }
   ],
   "settings": {
+    "task.allowAutomaticTasks": "on",
     "editor.semanticHighlighting.enabled": true,
     "gopls": {
       "ui.semanticTokens": true

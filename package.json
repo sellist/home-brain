@@ -1,0 +1,13 @@
+{
+  "name": "home-network-brain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local home network brain/router for dispatching requests to microservices and scripts.",
+  "main": "router.js",
+  "scripts": {
+    "start": "node router.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

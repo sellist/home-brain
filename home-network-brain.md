@@ -1,0 +1,6 @@
+- Keep README updated automatically when a new feature reaches MVP status.
+- Keep README updated with current in-flight projects.
+- Product intent: this repo is a home-network brain/router.
+- UX contract: HTTP request to localhost:8080/home should return a UI/text representation of apps available in the directory.
+- For anything related to VS Code, workspace, or project setup, make settings and changes in files inside this repository only.
+- Copilot should explicitly notify the user whenever repository memory is created or updated.

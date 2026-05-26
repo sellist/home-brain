@@ -1,3 +1,9 @@
 {
-  "task.allowAutomaticTasks": "on"
+  "task.allowAutomaticTasks": "on",
+  "triggerTaskOnSave.tasks": {
+    "Git: Commit Menu": [
+      "**/*"
+    ]
+  },
+  "triggerTaskOnSave.showNotifications": true
 }

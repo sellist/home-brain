@@ -1,0 +1,42 @@
+{
+  "services": [
+    {
+      "route": "test-service",
+      "type": "script",
+      "description": "Sample local script adapter that echoes transformed payload.",
+      "transform": {
+        "input": {
+          "template": {
+            "requestId": "{{headers.x-request-id}}",
+            "name": "{{body.name}}",
+            "mode": "{{query.mode}}",
+            "raw": "{{body.raw}}"
+          }
+        }
+      },
+      "script": {
+        "command": "./services/test-service/run.sh",
+        "argsTemplate": [
+          "--service",
+          "test-service"
+        ],
+        "stdin": "json"
+      },
+      "security": {
+        "timeoutMs": 15000
+      }
+    },
+    {
+      "route": "example-http",
+      "type": "http",
+      "description": "Example HTTP adapter definition for a local microservice.",
+      "http": {
+        "target": "http://127.0.0.1:9091/echo",
+        "method": "POST",
+        "headers": {
+          "x-home-router": "home-network-brain"
+        }
+      }
+    }
+  ]
+}

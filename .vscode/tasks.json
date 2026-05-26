@@ -2,6 +2,50 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "Workspace: Bootstrap machine setup",
+      "type": "shell",
+      "command": "./scripts/bootstrap-workspace.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "never",
+        "focus": false,
+        "panel": "dedicated",
+        "showReuseMessage": false,
+        "clear": false,
+        "close": true
+      },
+      "problemMatcher": [
+        {
+          "owner": "workspace-bootstrap",
+          "severity": "error",
+          "pattern": {
+            "regexp": "^error:\\s+(.*)$",
+            "message": 1
+          }
+        }
+      ],
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    },
+    {
+      "label": "Git: Commit Menu",
+      "type": "shell",
+      "command": "./scripts/commit-menu.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "focus": true,
+        "panel": "dedicated",
+        "clear": false
+      },
+      "problemMatcher": []
+    },
+    {
       "label": "Workspace: Update .code-workspace folders",
       "type": "shell",
       "command": "./scripts/update-workspace.sh",
@@ -18,28 +62,6 @@
           }
         }
       ]
-    },
-    {
-      "label": "Workspace: Watch and update .code-workspace",
-      "type": "shell",
-      "command": "./scripts/watch-workspace.sh",
-      "isBackground": true,
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "problemMatcher": [
-        {
-          "owner": "workspace-update",
-          "severity": "error",
-          "pattern": {
-            "regexp": "^error:\\s+(.*)$",
-            "message": 1
-          }
-        }
-      ],
-      "runOptions": {
-        "runOn": "folderOpen"
-      }
     }
   ]
 }

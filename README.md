@@ -1,0 +1,104 @@
+# Home Network Brain
+
+Local home network brain/router that routes requests from a single entrypoint to local microservices.
+
+## MVP Status
+
+- MVP implemented: local router on `localhost:8080` with route-based dispatch.
+- MVP includes: service registry, input transformation, script adapter, HTTP adapter, and `/home` UI/JSON listing.
+
+## In-Flight Projects
+
+- File and binary streaming response support for adapters.
+- Authentication and per-service authorization policy.
+- Per-service health checks and richer service discovery metadata.
+- Git-driven CI/CD automation for local server deployment.
+
+## Architecture
+
+1. Front door route: `GET /home` and `POST /home/:service`.
+2. Registry: `config/services.json` defines service type, transform rules, and adapter details.
+3. Transform stage: request payload is remapped through template-based transforms.
+4. Adapter stage:
+- `script` executes local commands without shell interpolation.
+- `http` forwards transformed payload to local microservice endpoints.
+5. Response stage: adapter output is normalized and returned to caller.
+
+## Project Layout
+
+- `router.js`: HTTP router and adapter runtime.
+- `config/services.json`: service registry.
+- `services/test-service/run.sh`: sample script-backed service.
+- `scripts/`: workspace automation scripts.
+
+## Run
+
+```bash
+chmod +x services/test-service/run.sh
+npm start
+```
+
+Then open:
+
+- `http://127.0.0.1:8080/home` for JSON app/service listing.
+- `http://127.0.0.1:8080/home` with `Accept: text/html` for a UI view.
+
+## Quick Test
+
+```bash
+curl -sS -X POST 'http://127.0.0.1:8080/home/test-service?mode=demo' \
+  -H 'content-type: application/json' \
+  -H 'x-request-id: req-123' \
+  -d '{"name":"kitchen-sensor"}'
+```
+
+Expected shape:
+
+```json
+{
+  "service": "test-service",
+  "adapter": "script",
+  "received": {
+    "requestId": "req-123",
+    "name": "kitchen-sensor",
+    "mode": "demo",
+    "raw": ""
+  }
+}
+```
+
+## CI/CD To Local Server (Git-Based)
+
+This repo includes server-side scripts for automated deployment on a local server:
+
+- `scripts/install-tayne-hook.sh`: installs a post-receive hook in a bare repo.
+- `scripts/deploy-tayne.sh`: checks out latest `main`, restarts router with `nohup`, and writes a PID file.
+
+High-level flow:
+
+1. Push to local server bare repo (`main`).
+2. `post-receive` hook fires.
+3. Hook runs `scripts/deploy-tayne.sh` in local server app checkout.
+4. Router restarts with latest code.
+
+One-time setup on local server:
+
+```bash
+sudo mkdir -p /srv/git /srv/home-network-brain
+sudo chown -R "$USER":"$USER" /srv/git /srv/home-network-brain
+
+git init --bare /srv/git/home-network-brain.git
+git clone /srv/git/home-network-brain.git /srv/home-network-brain/app
+
+cp /srv/home-network-brain/app/scripts/install-tayne-hook.sh /tmp/install-tayne-hook.sh
+chmod +x /tmp/install-tayne-hook.sh
+BARE_REPO=/srv/git/home-network-brain.git APP_DIR=/srv/home-network-brain/app BRANCH=main /tmp/install-tayne-hook.sh
+```
+
+From your development machine, add a local server remote and deploy by push:
+
+```bash
+git remote add local-server <LOCAL_SERVER_HOST>:/srv/git/home-network-brain.git
+git push local-server main
+```
+
