@@ -74,6 +74,19 @@ This repo includes server-side scripts for automated deployment on a local serve
 - `scripts/install-tayne-hook.sh`: installs a post-receive hook in a bare repo.
 - `scripts/deploy-tayne.sh`: checks out latest `main`, restarts router with `nohup`, and writes a PID file.
 
+Server deploy default:
+
+- Deploy script starts router on port `5643` (override with `ROUTER_PORT=<port>` if needed).
+
+Prerequisites on local server:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git openssh-client nodejs npm
+node -v
+npm -v
+```
+
 High-level flow:
 
 1. Push a commit to local server bare repo (`main` or `develop`).
@@ -100,10 +113,61 @@ chmod +x /tmp/install-tayne-hook.sh
 BARE_REPO=/srv/git/home-network-brain.git APP_DIR=/srv/home-network-brain/app BRANCH=main /tmp/install-tayne-hook.sh
 ```
 
+First-time branch sync in app checkout:
+
+```bash
+cd /srv/home-network-brain/app
+git fetch origin
+git checkout -B main origin/main
+git branch --set-upstream-to=origin/main main
+```
+
 From your development machine, add a local server remote and deploy by push:
 
 ```bash
 git remote add local-server <LOCAL_SERVER_HOST>:/srv/git/home-network-brain.git
 git push local-server main
+```
+
+## Troubleshooting CI/CD
+
+If push says source refspec main does not match any:
+
+```bash
+git branch --show-current
+# if needed
+git branch -m main
+git push -u origin main
+```
+
+If server app checkout appears empty:
+
+```bash
+cd /srv/home-network-brain/app
+git fetch origin
+git checkout -B main origin/main
+ls -la
+```
+
+If deploy hook says node is required:
+
+```bash
+ssh <LOCAL_SERVER_HOST>
+sudo apt-get update && sudo apt-get install -y nodejs npm
+cd /srv/home-network-brain/app
+APP_DIR=/srv/home-network-brain/app BRANCH=main ./scripts/deploy-tayne.sh
+curl -sS http://127.0.0.1:5643/health
+```
+
+If you update hook/deploy scripts in repo, reinstall hook once on server:
+
+```bash
+ssh <LOCAL_SERVER_HOST> '
+chmod +x /srv/home-network-brain/app/scripts/install-tayne-hook.sh
+BARE_REPO=/srv/git/home-network-brain.git \
+APP_DIR=/srv/home-network-brain/app \
+DEPLOY_BRANCHES="main" \
+/srv/home-network-brain/app/scripts/install-tayne-hook.sh
+'
 ```
 

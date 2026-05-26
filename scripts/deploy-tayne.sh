@@ -8,6 +8,7 @@ REMOTE="${REMOTE:-origin}"
 LOG_DIR="${LOG_DIR:-${APP_DIR}/.logs}"
 PID_FILE="${PID_FILE:-${APP_DIR}/.router.pid}"
 DEPLOY_COMMIT="${DEPLOY_COMMIT:-}"
+ROUTER_PORT="${ROUTER_PORT:-5643}"
 
 info() {
   echo "info: deploy-tayne: $*"
@@ -17,13 +18,35 @@ error() {
   echo "error: deploy-tayne: $*" >&2
 }
 
+stop_router_processes() {
+  if [[ -f "${PID_FILE}" ]]; then
+    old_pid="$(cat "${PID_FILE}" || true)"
+    if [[ -n "${old_pid}" ]] && kill -0 "${old_pid}" >/dev/null 2>&1; then
+      info "stopping previous router pid ${old_pid}"
+      kill "${old_pid}" >/dev/null 2>&1 || true
+    fi
+  fi
+
+  # Clean up any stale router instances that might not be tracked in PID_FILE.
+  stale_pids="$(pgrep -f 'node .*router\.js' || true)"
+  if [[ -n "${stale_pids}" ]]; then
+    info "stopping stale router processes: ${stale_pids//$'\n'/ }"
+    while IFS= read -r pid; do
+      [[ -n "${pid}" ]] && kill "${pid}" >/dev/null 2>&1 || true
+    done <<< "${stale_pids}"
+  fi
+}
+
 if [[ ! -d "${APP_DIR}/.git" ]]; then
   error "missing git repo at ${APP_DIR}"
   exit 1
 fi
 
 if ! command -v node >/dev/null 2>&1; then
-  error "node is required on tayne to start router.js"
+  error "node is required on the local server to start router.js"
+  error "install it first, then push again:"
+  error "  sudo apt-get update && sudo apt-get install -y nodejs npm"
+  error "verify with: node -v && npm -v"
   exit 1
 fi
 
@@ -43,18 +66,20 @@ info "deployed revision ${deployed_rev} on branch ${BRANCH}"
 chmod +x "${APP_DIR}/scripts"/*.sh || true
 chmod +x "${APP_DIR}/services/test-service/run.sh" || true
 
-if [[ -f "${PID_FILE}" ]]; then
-  old_pid="$(cat "${PID_FILE}" || true)"
-  if [[ -n "${old_pid}" ]] && kill -0 "${old_pid}" >/dev/null 2>&1; then
-    info "stopping previous router pid ${old_pid}"
-    kill "${old_pid}" >/dev/null 2>&1 || true
-  fi
-fi
+stop_router_processes
 
 info "starting router"
 cd "${APP_DIR}"
-nohup node router.js >>"${LOG_DIR}/router.log" 2>&1 &
+nohup env PORT="${ROUTER_PORT}" node router.js >>"${LOG_DIR}/router.log" 2>&1 &
 new_pid="$!"
 echo "${new_pid}" > "${PID_FILE}"
 
-info "router started with pid ${new_pid}"
+sleep 1
+if ! kill -0 "${new_pid}" >/dev/null 2>&1; then
+  error "router failed to stay running on port ${ROUTER_PORT}"
+  error "check log: ${LOG_DIR}/router.log"
+  tail -n 40 "${LOG_DIR}/router.log" || true
+  exit 1
+fi
+
+info "router started with pid ${new_pid} on port ${ROUTER_PORT}"
