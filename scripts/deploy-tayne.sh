@@ -33,7 +33,7 @@ stop_router_processes() {
   fi
 
   # Clean up any stale router instances that might not be tracked in PID_FILE.
-  stale_pids="$(pgrep -f 'node .*router\.js' || true)"
+  stale_pids="$(pgrep -f 'node .*router/index\.js' || true)"
   if [[ -n "${stale_pids}" ]]; then
     info "stopping stale router processes: ${stale_pids//$'\n'/ }"
     while IFS= read -r pid; do
@@ -48,7 +48,7 @@ if [[ ! -d "${APP_DIR}/.git" ]]; then
 fi
 
 if ! command -v node >/dev/null 2>&1; then
-  error "node is required on the local server to start router.js"
+  error "node is required on the local server to start router/index.js"
   error "install it first, then push again:"
   error "  sudo apt-get update && sudo apt-get install -y nodejs npm"
   error "verify with: node -v && npm -v"
@@ -75,7 +75,7 @@ stop_router_processes
 
 info "starting router"
 cd "${APP_DIR}"
-nohup env PORT="${ROUTER_PORT}" node router.js >>"${LOG_DIR}/router.log" 2>&1 &
+nohup env PORT="${ROUTER_PORT}" node router/index.js >>"${LOG_DIR}/router.log" 2>&1 &
 new_pid="$!"
 echo "${new_pid}" > "${PID_FILE}"
 

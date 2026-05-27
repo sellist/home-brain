@@ -5,14 +5,19 @@ Local home network brain/router that routes requests from a single entrypoint to
 ## MVP Status
 
 - MVP implemented: local router on `localhost:8080` with route-based dispatch.
-- MVP includes: service registry, input transformation, script adapter, HTTP adapter, and `/home` UI/JSON listing.
+- MVP includes: service registry, input transformation, script adapter, HTTP adapter, `/home` UI/JSON listing, and a direct HTTP services page at `/home/services-page`.
 
 ## In-Flight Projects
 
 - File and binary streaming response support for adapters.
 - Authentication and per-service authorization policy.
 - Per-service health checks and richer service discovery metadata.
-- Git-driven CI/CD automation for local server deployment.
+
+## Deployment Status
+
+- Git-driven CI/CD to local server is working.
+- `git push origin main` triggers post-receive deploy + router restart.
+- Deployed router default port is `5643`.
 
 ## Architecture
 
@@ -26,7 +31,7 @@ Local home network brain/router that routes requests from a single entrypoint to
 
 ## Project Layout
 
-- `router.js`: HTTP router and adapter runtime.
+- `router/index.js`: HTTP router and adapter runtime.
 - `config/services.json`: service registry.
 - `services/test-service/run.sh`: sample script-backed service.
 - `scripts/`: workspace automation scripts.
@@ -42,6 +47,12 @@ Then open:
 
 - `http://127.0.0.1:8080/home` for JSON app/service listing.
 - `http://127.0.0.1:8080/home` with `Accept: text/html` for a UI view.
+- `http://127.0.0.1:8080/home/services-page` for the services directory HTTP page.
+
+Note:
+
+- Local development runs on port `8080` by default.
+- Server deploy script runs on port `5643` by default.
 
 ## Quick Test
 

@@ -2,13 +2,12 @@
 "use strict";
 
 const http = require("http");
-const fs = require("fs");
 const fsp = require("fs/promises");
 const path = require("path");
 const { spawn } = require("child_process");
 
 const PORT = Number(process.env.PORT || 8080);
-const REPO_ROOT = __dirname;
+const REPO_ROOT = path.resolve(__dirname, "..");
 const REGISTRY_PATH = path.join(REPO_ROOT, "config", "services.json");
 
 function sendJson(res, statusCode, payload, extraHeaders = {}) {
@@ -138,6 +137,13 @@ function parseQuery(urlObj) {
   return query;
 }
 
+function isAdapterEnvelope(payload) {
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return false;
+  }
+  return Object.prototype.hasOwnProperty.call(payload, "body");
+}
+
 function runScriptAdapter(service, input, reqContext) {
   return new Promise((resolve, reject) => {
     const command = service.script && service.script.command;
@@ -210,6 +216,18 @@ function runScriptAdapter(service, input, reqContext) {
             stderr: stderr.trim(),
             stdout: stdout.trim(),
           },
+        });
+        return;
+      }
+
+      if (isAdapterEnvelope(parsed)) {
+        resolve({
+          status: typeof parsed.status === "number" ? parsed.status : 200,
+          headers: {
+            "x-home-adapter": "script",
+            ...(parsed.headers && typeof parsed.headers === "object" ? parsed.headers : {}),
+          },
+          body: parsed.body,
         });
         return;
       }
@@ -311,8 +329,53 @@ function toHtmlHomePage(services, localDirs) {
 </html>`;
 }
 
+function toHtmlServicesPage(serviceDirs) {
+  const rows = serviceDirs
+    .map((name) => `<li><code>${name}</code></li>`)
+    .join("\n");
+
+  const bodyRows = rows || "<li><em>No services found</em></li>";
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Services Folder Index</title>
+  <style>
+    body { font-family: "Iosevka", "JetBrains Mono", monospace; margin: 0; background: linear-gradient(120deg, #f7f6ee, #d9eaf4); color: #121416; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 36px 20px 64px; }
+    h1 { margin: 0 0 8px; }
+    p { margin: 0 0 20px; }
+    .panel { background: rgba(255,255,255,0.85); border: 1px solid #a8c0cb; border-radius: 12px; padding: 16px; }
+    ul { margin: 10px 0 0 18px; }
+    code { background: #eff4f7; border: 1px solid #d4dee4; border-radius: 6px; padding: 1px 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Services Directory</h1>
+    <p>HTTP page listing folders in the <code>services/</code> directory.</p>
+    <div class="panel">
+      <ul>${bodyRows}</ul>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 async function getLocalDirectories() {
   const entries = await fsp.readdir(REPO_ROOT, { withFileTypes: true });
+  return entries
+    .filter((e) => e.isDirectory())
+    .map((e) => e.name)
+    .filter((name) => !name.startsWith("."))
+    .sort();
+}
+
+async function getServiceDirectories() {
+  const servicesRoot = path.join(REPO_ROOT, "services");
+  const entries = await fsp.readdir(servicesRoot, { withFileTypes: true });
   return entries
     .filter((e) => e.isDirectory())
     .map((e) => e.name)
@@ -347,6 +410,12 @@ const server = http.createServer(async (req, res) => {
         services: registry.services.map((s) => ({ route: s.route, type: s.type, description: s.description })),
         localDirectories: localDirs,
       });
+      return;
+    }
+
+    if (method === "GET" && urlObj.pathname === "/home/services-page") {
+      const serviceDirs = await getServiceDirectories();
+      sendHtml(res, 200, toHtmlServicesPage(serviceDirs));
       return;
     }
 

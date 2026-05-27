@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "description": "Local home network brain/router for dispatching requests to microservices and scripts.",
-  "main": "router.js",
+  "main": "router/index.js",
   "scripts": {
-    "start": "node router.js"
+    "start": "node router/index.js"
   },
   "engines": {
     "node": ">=18"
