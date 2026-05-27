@@ -3,6 +3,15 @@ set -euo pipefail
 
 # Deploy the latest branch commit into a working tree on tayne and restart router.
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
+SECRETS_FILE="${SECRETS_FILE:-${APP_DIR}/.secrets}"
+
+if [[ -f "${SECRETS_FILE}" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${SECRETS_FILE}"
+  set +a
+fi
+
 BRANCH="${BRANCH:-main}"
 REMOTE="${REMOTE:-origin}"
 LOG_DIR="${LOG_DIR:-${APP_DIR}/.logs}"

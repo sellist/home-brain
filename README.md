@@ -88,6 +88,7 @@ This repo includes server-side scripts for automated deployment on a local serve
 Server deploy default:
 
 - Deploy script starts router on port `5643` (override with `ROUTER_PORT=<port>` if needed).
+- Deploy script loads `${APP_DIR}/.secrets` if present (optional).
 
 Prerequisites on local server:
 
@@ -122,6 +123,14 @@ git clone /srv/git/home-network-brain.git /srv/home-network-brain/app
 cp /srv/home-network-brain/app/scripts/install-tayne-hook.sh /tmp/install-tayne-hook.sh
 chmod +x /tmp/install-tayne-hook.sh
 BARE_REPO=/srv/git/home-network-brain.git APP_DIR=/srv/home-network-brain/app BRANCH=main /tmp/install-tayne-hook.sh
+```
+
+Optional server config via `.secrets`:
+
+```bash
+cd /srv/home-network-brain/app
+cp .secrets.template .secrets
+# edit .secrets for your environment (for example ROUTER_HOST=192.168.4.20)
 ```
 
 First-time branch sync in app checkout:

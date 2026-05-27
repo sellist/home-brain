@@ -5,6 +5,7 @@ set -euo pipefail
 BARE_REPO="${BARE_REPO:-/srv/git/home-network-brain.git}"
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
+SECRETS_FILE="${SECRETS_FILE:-${APP_DIR}/.secrets}"
 DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
 
 info() {
@@ -41,9 +42,17 @@ unset GIT_WORK_TREE
 
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
+SECRETS_FILE="${SECRETS_FILE:-${APP_DIR}/.secrets}"
 DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
 DEPLOY_SCRIPT="${APP_DIR}/scripts/deploy-tayne.sh"
 ZERO_SHA="0000000000000000000000000000000000000000"
+
+if [[ -f "${SECRETS_FILE}" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "${SECRETS_FILE}"
+  set +a
+fi
 
 while read -r oldrev newrev refname; do
   for branch in ${DEPLOY_BRANCHES}; do
