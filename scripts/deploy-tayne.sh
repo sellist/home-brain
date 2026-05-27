@@ -9,6 +9,7 @@ LOG_DIR="${LOG_DIR:-${APP_DIR}/.logs}"
 PID_FILE="${PID_FILE:-${APP_DIR}/.router.pid}"
 DEPLOY_COMMIT="${DEPLOY_COMMIT:-}"
 ROUTER_PORT="${ROUTER_PORT:-5643}"
+ROUTER_ENTRYPOINT="router/index.js"
 
 # When invoked from git hooks, these vars can point at the bare repo and break
 # git commands that should run against APP_DIR.
@@ -33,7 +34,7 @@ stop_router_processes() {
   fi
 
   # Clean up any stale router instances that might not be tracked in PID_FILE.
-  stale_pids="$(pgrep -f 'node .*router/index\.js' || true)"
+  stale_pids="$(pgrep -f 'node .*(router/index\.js|router\.js)' || true)"
   if [[ -n "${stale_pids}" ]]; then
     info "stopping stale router processes: ${stale_pids//$'\n'/ }"
     while IFS= read -r pid; do
@@ -62,6 +63,11 @@ git -C "${APP_DIR}" fetch --prune "${REMOTE}"
 git -C "${APP_DIR}" checkout "${BRANCH}"
 git -C "${APP_DIR}" reset --hard "${REMOTE}/${BRANCH}"
 
+if [[ ! -f "${APP_DIR}/${ROUTER_ENTRYPOINT}" ]]; then
+  error "missing router entrypoint at ${APP_DIR}/${ROUTER_ENTRYPOINT}"
+  exit 1
+fi
+
 deployed_rev="$(git -C "${APP_DIR}" rev-parse --short HEAD)"
 if [[ -n "${DEPLOY_COMMIT}" ]]; then
   info "deploy triggered by commit ${DEPLOY_COMMIT}"
@@ -73,9 +79,9 @@ chmod +x "${APP_DIR}/services/test-service/run.sh" || true
 
 stop_router_processes
 
-info "starting router"
+info "starting router (${ROUTER_ENTRYPOINT})"
 cd "${APP_DIR}"
-nohup env PORT="${ROUTER_PORT}" node router/index.js >>"${LOG_DIR}/router.log" 2>&1 &
+nohup env PORT="${ROUTER_PORT}" node "${ROUTER_ENTRYPOINT}" >>"${LOG_DIR}/router.log" 2>&1 &
 new_pid="$!"
 echo "${new_pid}" > "${PID_FILE}"
 

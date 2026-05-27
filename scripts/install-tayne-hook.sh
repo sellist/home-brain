@@ -33,6 +33,8 @@ cat > "${HOOK_FILE}" <<'HOOK'
 #!/usr/bin/env bash
 set -euo pipefail
 
+BARE_REPO="${GIT_DIR:-/srv/git/home-network-brain.git}"
+
 # Clear hook-specific git vars so deploy script operates on APP_DIR checkout.
 unset GIT_DIR
 unset GIT_WORK_TREE
@@ -51,7 +53,13 @@ while read -r oldrev newrev refname; do
         continue
       fi
 
-      APP_DIR="${APP_DIR}" BRANCH="${branch}" DEPLOY_COMMIT="${newrev}" "${DEPLOY_SCRIPT}"
+      if ! git --git-dir="${BARE_REPO}" cat-file -e "${newrev}:scripts/deploy-tayne.sh" 2>/dev/null; then
+        echo "error: post-receive: missing scripts/deploy-tayne.sh in commit ${newrev}" >&2
+        continue
+      fi
+
+      APP_DIR="${APP_DIR}" BRANCH="${branch}" DEPLOY_COMMIT="${newrev}" \
+        bash <(git --git-dir="${BARE_REPO}" show "${newrev}:scripts/deploy-tayne.sh")
       break
     fi
   done
