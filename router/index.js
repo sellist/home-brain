@@ -7,6 +7,7 @@ const path = require("path");
 const { spawn } = require("child_process");
 
 const PORT = Number(process.env.PORT || 8080);
+const HOST = process.env.HOST || "127.0.0.1";
 const REPO_ROOT = path.resolve(__dirname, "..");
 const REGISTRY_PATH = path.join(REPO_ROOT, "config", "services.json");
 
@@ -477,6 +478,6 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  process.stdout.write(`home-network-brain listening on http://127.0.0.1:${PORT}\n`);
+server.listen(PORT, HOST, () => {
+  process.stdout.write(`home-network-brain listening on http://${HOST}:${PORT}\n`);
 });

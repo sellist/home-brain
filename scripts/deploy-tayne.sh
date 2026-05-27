@@ -9,6 +9,7 @@ LOG_DIR="${LOG_DIR:-${APP_DIR}/.logs}"
 PID_FILE="${PID_FILE:-${APP_DIR}/.router.pid}"
 DEPLOY_COMMIT="${DEPLOY_COMMIT:-}"
 ROUTER_PORT="${ROUTER_PORT:-5643}"
+ROUTER_HOST="${ROUTER_HOST:-0.0.0.0}"
 ROUTER_ENTRYPOINT="router/index.js"
 
 # When invoked from git hooks, these vars can point at the bare repo and break
@@ -79,9 +80,9 @@ chmod +x "${APP_DIR}/services/test-service/run.sh" || true
 
 stop_router_processes
 
-info "starting router (${ROUTER_ENTRYPOINT})"
+info "starting router (${ROUTER_ENTRYPOINT}) on ${ROUTER_HOST}:${ROUTER_PORT}"
 cd "${APP_DIR}"
-nohup env PORT="${ROUTER_PORT}" node "${ROUTER_ENTRYPOINT}" >>"${LOG_DIR}/router.log" 2>&1 &
+nohup env PORT="${ROUTER_PORT}" HOST="${ROUTER_HOST}" node "${ROUTER_ENTRYPOINT}" >>"${LOG_DIR}/router.log" 2>&1 &
 new_pid="$!"
 echo "${new_pid}" > "${PID_FILE}"
 
