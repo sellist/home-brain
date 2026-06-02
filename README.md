@@ -2,26 +2,9 @@
 
 Local home network brain/router that routes requests from a single entrypoint to local microservices.
 
-## MVP Status
-
-- MVP implemented: local router on `localhost:8080` with route-based dispatch.
-- MVP includes: service registry, input transformation, script adapter, HTTP adapter, `/home` UI/JSON listing, and a direct HTTP services page at `/home/services-page`.
-
-## In-Flight Projects
-
-- File and binary streaming response support for adapters.
-- Authentication and per-service authorization policy.
-- Per-service health checks and richer service discovery metadata.
-
-## Deployment Status
-
-- Git-driven CI/CD to local server is working.
-- `git push origin main` triggers post-receive deploy + router restart.
-- Deployed router default port is `5643`.
-
 ## Architecture
 
-1. Front door route: `GET /home` and `POST /home/:service`.
+1. Front routes: `GET /home` and `/home/:service` (any HTTP method, commonly `POST`).
 2. Registry: `config/services.json` defines service type, transform rules, and adapter details.
 3. Transform stage: request payload is remapped through template-based transforms.
 4. Adapter stage:
@@ -29,25 +12,24 @@ Local home network brain/router that routes requests from a single entrypoint to
 - `http` forwards transformed payload to local microservice endpoints.
 5. Response stage: adapter output is normalized and returned to caller.
 
-## Project Layout
+## Documentation
 
-- `router/index.js`: HTTP router and adapter runtime.
-- `config/services.json`: service registry.
-- `services/test-service/run.sh`: sample script-backed service.
-- `scripts/`: workspace automation scripts.
+- `services/service-readme.md`: how services are discovered, transformed, and executed by the router.
 
 ## Run
 
 ```bash
 chmod +x services/test-service/run.sh
+export HOST=127.0.0.1
+export PORT=8080
 npm start
 ```
 
 Then open:
 
-- `http://127.0.0.1:8080/home` for JSON app/service listing.
-- `http://127.0.0.1:8080/home` with `Accept: text/html` for a UI view.
-- `http://127.0.0.1:8080/home/services-page` for the services directory HTTP page.
+- `http://${HOST}:${PORT}/home` for JSON app/service listing.
+- `http://${HOST}:${PORT}/home` with `Accept: text/html` for a UI view.
+- `http://${HOST}:${PORT}/home/services-page` for the services directory HTTP page.
 
 Note:
 
@@ -57,7 +39,7 @@ Note:
 ## Quick Test
 
 ```bash
-curl -sS -X POST 'http://127.0.0.1:8080/home/test-service?mode=demo' \
+curl -sS -X POST "http://${HOST}:${PORT}/home/test-service?mode=demo" \
   -H 'content-type: application/json' \
   -H 'x-request-id: req-123' \
   -d '{"name":"kitchen-sensor"}'
@@ -176,7 +158,8 @@ ssh <LOCAL_SERVER_HOST>
 sudo apt-get update && sudo apt-get install -y nodejs npm
 cd /srv/home-network-brain/app
 APP_DIR=/srv/home-network-brain/app BRANCH=main ./scripts/deploy-tayne.sh
-curl -sS http://127.0.0.1:5643/health
+ROUTER_HOST="${ROUTER_HOST:-127.0.0.1}" ROUTER_PORT="${ROUTER_PORT:-5643}" \
+curl -sS "http://${ROUTER_HOST}:${ROUTER_PORT}/health"
 ```
 
 If you update hook/deploy scripts in repo, reinstall hook once on server:
