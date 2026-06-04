@@ -16,6 +16,5 @@ while [[ $# -gt 0 ]]; do
 done
 
 payload="$(cat)"
-escaped_payload="${payload//"/\\\"}"
 
 printf '{"service":"%s","adapter":"script","received":%s}\n' "${service_name}" "${payload:-\"\"}"
