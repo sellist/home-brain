@@ -265,13 +265,17 @@ async function runHttpAdapter(service, input, reqContext) {
     throw new Error("http target is required");
   }
 
+  const resolvedTarget = /^https?:\/\//i.test(target)
+    ? target
+    : new URL(target, `http://${reqContext.headers.host || `${HOST}:${PORT}`}`).toString();
+
   const method = (service.http && service.http.method) || reqContext.method;
   const headers = {
     "content-type": "application/json",
     ...(service.http && service.http.headers ? service.http.headers : {}),
   };
 
-  const response = await fetch(target, {
+  const response = await fetch(resolvedTarget, {
     method,
     headers,
     body: JSON.stringify(input),
