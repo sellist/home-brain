@@ -434,6 +434,22 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (method === "POST" && urlObj.pathname === "/echo") {
+      const body = await readBody(req);
+      const payload = body.json && typeof body.json === "object"
+        ? body.json
+        : (body.raw.length > 0 ? { raw: body.raw } : {});
+
+      sendJson(res, 200, {
+        service: "http-echo",
+        adapter: "http",
+        method,
+        path: urlObj.pathname,
+        received: payload,
+      });
+      return;
+    }
+
     if (method === "GET" && urlObj.pathname === "/home/services-page") {
       const serviceDirs = await getServiceDirectories();
       sendHtml(res, 200, toHtmlServicesPage(serviceDirs));

@@ -31,7 +31,7 @@
       "type": "http",
       "description": "Example HTTP adapter definition for a local microservice.",
       "http": {
-        "target": "/home/test-service",
+        "target": "/echo",
         "method": "POST",
         "headers": {
           "x-home-router": "home-network-brain"
