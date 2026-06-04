@@ -20,6 +20,7 @@ DEPLOY_COMMIT="${DEPLOY_COMMIT:-}"
 ROUTER_PORT="${ROUTER_PORT:-5643}"
 ROUTER_HOST="${ROUTER_HOST:-0.0.0.0}"
 ROUTER_ENTRYPOINT="router/index.js"
+SERVER_START_SCRIPT="scripts/start-router.sh"
 
 # When invoked from git hooks, these vars can point at the bare repo and break
 # git commands that should run against APP_DIR.
@@ -78,6 +79,11 @@ if [[ ! -f "${APP_DIR}/${ROUTER_ENTRYPOINT}" ]]; then
   exit 1
 fi
 
+if [[ ! -f "${APP_DIR}/${SERVER_START_SCRIPT}" ]]; then
+  error "missing server startup script at ${APP_DIR}/${SERVER_START_SCRIPT}"
+  exit 1
+fi
+
 deployed_rev="$(git -C "${APP_DIR}" rev-parse --short HEAD)"
 if [[ -n "${DEPLOY_COMMIT}" ]]; then
   info "deploy triggered by commit ${DEPLOY_COMMIT}"
@@ -89,9 +95,9 @@ chmod +x "${APP_DIR}/services/test-service/run.sh" || true
 
 stop_router_processes
 
-info "starting router (${ROUTER_ENTRYPOINT}) on ${ROUTER_HOST}:${ROUTER_PORT}"
+info "starting router via ${SERVER_START_SCRIPT} on ${ROUTER_HOST}:${ROUTER_PORT}"
 cd "${APP_DIR}"
-nohup env PORT="${ROUTER_PORT}" HOST="${ROUTER_HOST}" node "${ROUTER_ENTRYPOINT}" >>"${LOG_DIR}/router.log" 2>&1 &
+nohup env ROUTER_PORT="${ROUTER_PORT}" ROUTER_HOST="${ROUTER_HOST}" SECRETS_FILE="${SECRETS_FILE}" "${APP_DIR}/${SERVER_START_SCRIPT}" >>"${LOG_DIR}/router.log" 2>&1 &
 new_pid="$!"
 echo "${new_pid}" > "${PID_FILE}"
 

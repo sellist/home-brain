@@ -39,6 +39,15 @@ function sendHtml(res, statusCode, html, extraHeaders = {}) {
   res.end(html);
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function getByPath(obj, dottedPath) {
   if (!dottedPath) return undefined;
   const parts = dottedPath.split(".");
@@ -289,7 +298,10 @@ async function runHttpAdapter(service, input, reqContext) {
 function toHtmlHomePage(services, localDirs) {
   const rows = services
     .map((s) => {
-      return `<li><strong>${s.route}</strong> <em>(${s.type})</em><br/><code>POST /home/${s.route}</code></li>`;
+      const safeRoute = escapeHtml(s.route);
+      const safeType = escapeHtml(s.type);
+      const href = `/home/${encodeURIComponent(s.route)}`;
+      return `<li><strong><a href="${href}">${safeRoute}</a></strong> <em>(${safeType})</em><br/><code>GET ${href}</code> | <code>POST ${href}</code></li>`;
     })
     .join("\n");
 
@@ -332,7 +344,11 @@ function toHtmlHomePage(services, localDirs) {
 
 function toHtmlServicesPage(serviceDirs) {
   const rows = serviceDirs
-    .map((name) => `<li><code>${name}</code></li>`)
+    .map((name) => {
+      const safeName = escapeHtml(name);
+      const href = `/home/${encodeURIComponent(name)}`;
+      return `<li><a href="${href}"><code>${safeName}</code></a></li>`;
+    })
     .join("\n");
 
   const bodyRows = rows || "<li><em>No services found</em></li>";

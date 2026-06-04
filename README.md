@@ -16,6 +16,50 @@ Local home network brain/router that routes requests from a single entrypoint to
 
 - `services/service-readme.md`: how services are discovered, transformed, and executed by the router.
 
+## Client Kiosk Launcher (Raspberry Pi)
+
+- `client/start-kiosk-client.sh`: dedicated client startup entrypoint for kiosk mode (loads secrets, then launches browser kiosk).
+- `client/open-home-kiosk.sh`: launches Chromium in kiosk mode and opens the router home screen. Sources `/etc/default/home-kiosk-secrets` for secrets at boot.
+- `client/setup-kiosk-autostart.sh`: installs a systemd service so kiosk mode starts automatically at boot and after restarts. Accepts a `SECRETS_FILE` env var.
+- `client/deploy-pi-kiosk.sh`: rsyncs this repo to a Raspberry Pi, copies secrets, and runs the autostart installer in one step.
+- Override target URL by setting `ROUTER_URL` in `.secrets` (or `ROUTER_URL` env var).
+
+Server startup is separate from client startup:
+
+- `scripts/start-router.sh`: dedicated server startup entrypoint for the router.
+
+One-command deploy from dev machine:
+
+```bash
+./client/deploy-pi-kiosk.sh --secrets .secrets pi@raspberrypi.local
+```
+
+Or with env vars:
+
+```bash
+PI_HOST=192.168.1.50 PI_USER=pi ./client/deploy-pi-kiosk.sh --secrets .secrets
+```
+
+Manual install on the Pi (after syncing files):
+
+```bash
+chmod +x client/setup-kiosk-autostart.sh
+sudo SECRETS_FILE=.secrets ./client/setup-kiosk-autostart.sh
+```
+
+Raspberry Pi 4 boot notes:
+
+- The setup script uses a systemd unit as the primary startup path.
+- Service restart policy is `on-failure` to avoid relaunch loops/flashing when Chromium reuses an existing session.
+- Desktop autostart fallback is optional: set `ENABLE_DESKTOP_AUTOSTART=1` when running setup.
+- Re-run setup after pulling updates: `sudo SECRETS_FILE=.secrets ./client/setup-kiosk-autostart.sh`
+- Ensure Desktop autologin is enabled for the kiosk user if no session starts automatically.
+
+Optional:
+
+- Set target user explicitly: `sudo KIOSK_USER=pi ./client/setup-kiosk-autostart.sh`
+- Uninstall autostart service: `sudo ./client/setup-kiosk-autostart.sh --uninstall`
+
 ## Run
 
 ```bash

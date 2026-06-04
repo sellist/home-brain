@@ -5,7 +5,9 @@
   "description": "Local home network brain/router for dispatching requests to microservices and scripts.",
   "main": "router/index.js",
   "scripts": {
-    "start": "node router/index.js"
+    "start": "./scripts/start-router.sh",
+    "start:server": "./scripts/start-router.sh",
+    "start:client": "./client/start-kiosk-client.sh"
   },
   "engines": {
     "node": ">=18"
