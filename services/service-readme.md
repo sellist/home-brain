@@ -90,7 +90,7 @@ Common fields:
   "type": "http",
   "description": "Example HTTP adapter definition for a local microservice.",
   "http": {
-    "target": "http://127.0.0.1:9091/echo",
+    "target": "http://127.0.0.1:5643/home/test-service",
     "method": "POST",
     "headers": {
       "x-home-router": "home-network-brain"
