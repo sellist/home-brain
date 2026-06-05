@@ -108,8 +108,8 @@ Expected shape:
 
 This repo includes server-side scripts for automated deployment on a local server:
 
-- `scripts/install-tayne-hook.sh`: installs a post-receive hook in a bare repo.
-- `scripts/deploy-tayne.sh`: checks out latest `main`, restarts router with `nohup`, and writes a PID file.
+- `scripts/install-server-hook.sh`: installs a post-receive hook in a bare repo.
+- `scripts/deploy-server.sh`: checks out latest `main`, restarts router with `nohup`, and writes a PID file.
 
 Server deploy default:
 
@@ -129,7 +129,7 @@ High-level flow:
 
 1. Push a commit to local server bare repo (`main` or `develop`).
 2. `post-receive` hook fires.
-3. Hook runs `scripts/deploy-tayne.sh` in local server app checkout.
+3. Hook runs `scripts/deploy-server.sh` in local server app checkout.
 4. Router restarts with latest code for that branch.
 
 Commit behavior:
@@ -146,9 +146,9 @@ sudo chown -R "$USER":"$USER" /srv/git /srv/home-network-brain
 git init --bare /srv/git/home-network-brain.git
 git clone /srv/git/home-network-brain.git /srv/home-network-brain/app
 
-cp /srv/home-network-brain/app/scripts/install-tayne-hook.sh /tmp/install-tayne-hook.sh
-chmod +x /tmp/install-tayne-hook.sh
-BARE_REPO=/srv/git/home-network-brain.git APP_DIR=/srv/home-network-brain/app BRANCH=main /tmp/install-tayne-hook.sh
+cp /srv/home-network-brain/app/scripts/install-server-hook.sh /tmp/install-server-hook.sh
+chmod +x /tmp/install-server-hook.sh
+BARE_REPO=/srv/git/home-network-brain.git APP_DIR=/srv/home-network-brain/app BRANCH=main /tmp/install-server-hook.sh
 ```
 
 Optional server config via `.secrets`:
@@ -201,7 +201,7 @@ If deploy hook says node is required:
 ssh <LOCAL_SERVER_HOST>
 sudo apt-get update && sudo apt-get install -y nodejs npm
 cd /srv/home-network-brain/app
-APP_DIR=/srv/home-network-brain/app BRANCH=main ./scripts/deploy-tayne.sh
+APP_DIR=/srv/home-network-brain/app BRANCH=main ./scripts/deploy-server.sh
 ROUTER_HOST="${ROUTER_HOST:-127.0.0.1}" ROUTER_PORT="${ROUTER_PORT:-5643}" \
 curl -sS "http://${ROUTER_HOST}:${ROUTER_PORT}/health"
 ```
@@ -210,11 +210,11 @@ If you update hook/deploy scripts in repo, reinstall hook once on server:
 
 ```bash
 ssh <LOCAL_SERVER_HOST> '
-chmod +x /srv/home-network-brain/app/scripts/install-tayne-hook.sh
+chmod +x /srv/home-network-brain/app/scripts/install-server-hook.sh
 BARE_REPO=/srv/git/home-network-brain.git \
 APP_DIR=/srv/home-network-brain/app \
 DEPLOY_BRANCHES="main" \
-/srv/home-network-brain/app/scripts/install-tayne-hook.sh
+/srv/home-network-brain/app/scripts/install-server-hook.sh
 '
 ```
 

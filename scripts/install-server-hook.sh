@@ -9,11 +9,11 @@ SECRETS_FILE="${SECRETS_FILE:-${APP_DIR}/.secrets}"
 DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
 
 info() {
-  echo "info: install-tayne-hook: $*"
+  echo "info: install-server-hook: $*"
 }
 
 error() {
-  echo "error: install-tayne-hook: $*" >&2
+  echo "error: install-server-hook: $*" >&2
 }
 
 if [[ ! -d "${BARE_REPO}" ]]; then
@@ -44,7 +44,7 @@ APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
 SECRETS_FILE="${SECRETS_FILE:-${APP_DIR}/.secrets}"
 DEPLOY_BRANCHES="${DEPLOY_BRANCHES:-main develop}"
-DEPLOY_SCRIPT="${APP_DIR}/scripts/deploy-tayne.sh"
+DEPLOY_SCRIPT="${APP_DIR}/scripts/deploy-server.sh"
 ZERO_SHA="0000000000000000000000000000000000000000"
 
 if [[ -f "${SECRETS_FILE}" ]]; then
@@ -62,13 +62,13 @@ while read -r oldrev newrev refname; do
         continue
       fi
 
-      if ! git --git-dir="${BARE_REPO}" cat-file -e "${newrev}:scripts/deploy-tayne.sh" 2>/dev/null; then
-        echo "error: post-receive: missing scripts/deploy-tayne.sh in commit ${newrev}" >&2
+      if ! git --git-dir="${BARE_REPO}" cat-file -e "${newrev}:scripts/deploy-server.sh" 2>/dev/null; then
+        echo "error: post-receive: missing scripts/deploy-server.sh in commit ${newrev}" >&2
         continue
       fi
 
       APP_DIR="${APP_DIR}" BRANCH="${branch}" DEPLOY_COMMIT="${newrev}" \
-        bash <(git --git-dir="${BARE_REPO}" show "${newrev}:scripts/deploy-tayne.sh")
+        bash <(git --git-dir="${BARE_REPO}" show "${newrev}:scripts/deploy-server.sh")
       break
     fi
   done

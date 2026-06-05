@@ -28,11 +28,11 @@ unset GIT_DIR
 unset GIT_WORK_TREE
 
 info() {
-  echo "info: deploy-tayne: $*"
+  echo "info: deploy-server: $*"
 }
 
 error() {
-  echo "error: deploy-tayne: $*" >&2
+  echo "error: deploy-server: $*" >&2
 }
 
 stop_router_processes() {
