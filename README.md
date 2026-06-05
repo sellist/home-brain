@@ -26,7 +26,7 @@ Local home network brain/router that routes requests from a single entrypoint to
 
 Server startup is separate from client startup:
 
-- `scripts/start-router.sh`: dedicated server startup entrypoint for the router
+- `scripts/start-router.sh`: dedicated server startup entrypoint for the router.
 
 One-command deploy from dev machine:
 

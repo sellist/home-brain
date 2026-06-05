@@ -5,4 +5,4 @@
 - `install-server-hook.sh`: Installs a `post-receive` git hook in the bare repo to trigger deploys on push.
 - `start-router.sh`: Loads optional secrets, sets host/port env vars, and starts `router/index.js`.
 - `update-workspace.sh`: Updates only the `folders` list in the `.code-workspace` file while preserving other config.
-- `watch-workspace.sh`: Watches directory changes and reruns `update-workspace.sh` using inotify, entr, or polling.
+- `watch-workspace.sh`: Watches directory changes and reruns `update-workspace.sh`

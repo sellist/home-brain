@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Run this on tayne to install a post-receive hook in the bare git repo.
+# Run this on remote to install a post-receive hook in the bare git repo.
 BARE_REPO="${BARE_REPO:-/srv/git/home-network-brain.git}"
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 BRANCH="${BRANCH:-main}"
