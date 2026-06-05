@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Deploy the latest branch commit into a working tree on tayne and restart router.
+# Deploy the latest branch commit into a working tree on remote and restart router.
 APP_DIR="${APP_DIR:-/srv/home-network-brain/app}"
 SECRETS_FILE="${SECRETS_FILE:-${APP_DIR}/.secrets}"
 
