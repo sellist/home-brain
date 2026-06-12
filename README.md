@@ -218,3 +218,26 @@ DEPLOY_BRANCHES="main" \
 '
 ```
 
+## Debian 13 Setup Scripts
+
+The `setup/debian13/` folder contains host setup helpers:
+
+- `1_basics.sh`: base packages, firewall, Docker, and fail2ban.
+- `2_postgres.sh`: PostgreSQL install + network allowlist.
+- `3_portainer.sh`: Portainer container deployment.
+- `4_minecraft_permissionings.sh`: firewall + fail2ban rules for Minecraft.
+- `5_jellyfin.sh`: Jellyfin Docker setup.
+- `6_Zigbee.sh`: SONOFF Zigbee 3.0 USB Dongle Plus-E + Zigbee2MQTT setup.
+
+Zigbee setup example:
+
+```bash
+cp .secrets.template .secrets
+# set MQTT_SERVER / MQTT_USER / MQTT_PASSWORD in .secrets
+chmod +x setup/debian13/6_Zigbee.sh
+cd setup/debian13
+sudo ./6_Zigbee.sh
+```
+
+Then open Zigbee2MQTT at `http://<server-ip>:8084`.
+
