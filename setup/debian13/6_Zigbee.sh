@@ -29,6 +29,15 @@ if [[ -f "${SECRETS_FILE}" ]]; then
 	set +a
 fi
 
+require_setting() {
+	local setting_name="$1"
+	if [[ -z "${!setting_name:-}" ]]; then
+		echo "Missing required setting: ${setting_name}"
+		echo "Set it in ${SECRETS_FILE} before running this script."
+		exit 1
+	fi
+}
+
 Z2M_DIR="/opt/zigbee2mqtt"
 DATA_DIR="${Z2M_DIR}/data"
 COMPOSE_FILE="${Z2M_DIR}/docker-compose.yml"
@@ -36,10 +45,11 @@ CFG_FILE="${DATA_DIR}/configuration.yaml"
 UDEV_RULE="/etc/udev/rules.d/99-zigbee-sonoff.rules"
 DEVICE_LINK="/dev/zigbee-sonoff"
 
-MQTT_SERVER="${MQTT_SERVER:-mqtt://127.0.0.1:1883}"
-MQTT_USER="${MQTT_USER:-}"
-MQTT_PASSWORD="${MQTT_PASSWORD:-}"
-Z2M_PORT="${Z2M_PORT:-8084}"
+require_setting MQTT_SERVER
+require_setting MQTT_USER
+require_setting MQTT_PASSWORD
+require_setting Z2M_PORT
+require_setting MQTT_NETWORK
 
 detect_sonoff_device() {
 	if [[ -d /dev/serial/by-id ]]; then
@@ -92,11 +102,10 @@ fi
 
 mkdir -p "${DATA_DIR}"
 
-if [[ ! -f "${CFG_FILE}" ]]; then
-	echo "Creating Zigbee2MQTT configuration at ${CFG_FILE}"
-	cat > "${CFG_FILE}" <<EOF
-homeassistant: true
-permit_join: false
+echo "Writing Zigbee2MQTT configuration at ${CFG_FILE}"
+cat > "${CFG_FILE}" <<EOF
+homeassistant:
+  enabled: true
 frontend:
   enabled: true
   port: 8080
@@ -108,11 +117,9 @@ serial:
   port: ${DEVICE_PATH}
   adapter: ember
 advanced:
-  log_level: info
+  log_level: debug
+version: 5
 EOF
-else
-	echo "Existing ${CFG_FILE} found. Leaving it unchanged."
-fi
 
 echo "Creating Docker Compose stack at ${COMPOSE_FILE}"
 cat > "${COMPOSE_FILE}" <<EOF
@@ -134,6 +141,9 @@ EOF
 
 echo "Starting Zigbee2MQTT container..."
 docker compose -f "${COMPOSE_FILE}" up -d
+
+echo "Connecting Zigbee2MQTT to MQTT network ${MQTT_NETWORK}..."
+docker network connect "${MQTT_NETWORK}" zigbee2mqtt 2>/dev/null || true
 
 echo
 echo "=========================================="
